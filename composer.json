@@ -1,0 +1,48 @@
+{
+    "name": "sashalenz/nhtsa-api",
+    "description": "Laravel integration package for the NHTSA vPIC API.",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Oleksandr Lenz",
+            "email": "oleksandr@sashalenz.com"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "illuminate/support": "^12.0",
+        "illuminate/http": "^12.0",
+        "spatie/laravel-package-tools": "^1.16",
+        "spatie/laravel-data": "^4.5"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0",
+        "pestphp/pest": "^2.34",
+        "pestphp/pest-plugin-laravel": "^2.3",
+        "spatie/laravel-ray": "^1.36"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sashalenz\\NhtsaApi\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Sashalenz\\NhtsaApi\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Sashalenz\\NhtsaApi\\NhtsaApiServiceProvider"
+            ],
+            "aliases": {
+                "NhtsaApi": "Sashalenz\\NhtsaApi\\Facades\\NhtsaApi"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
+
