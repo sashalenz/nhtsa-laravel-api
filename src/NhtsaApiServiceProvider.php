@@ -41,7 +41,8 @@ class NhtsaApiServiceProvider extends PackageServiceProvider
                 (float) ($options['timeout'] ?? 10.0),
                 (int) ($retry['times'] ?? 0),
                 (int) ($retry['sleep'] ?? 0),
-                (string) ($options['format'] ?? 'json')
+                (string) ($options['format'] ?? 'json'),
+                $options['proxy'] ?? null,
             );
         });
 

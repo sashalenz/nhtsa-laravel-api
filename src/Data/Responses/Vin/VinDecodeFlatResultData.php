@@ -18,8 +18,10 @@ class VinDecodeFlatResultData extends Data
         public array $attributes,
     ) {}
 
-    public static function from(mixed $properties): static
+    public static function from(mixed ...$payloads): static
     {
+        $properties = $payloads[0] ?? [];
+
         return new static(is_array($properties) ? $properties : []);
     }
 

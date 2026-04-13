@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sashalenz\NhtsaApi\Clients;
 
+use Closure;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -31,6 +32,7 @@ class NhtsaApiClient
         private readonly int $retryTimes,
         private readonly int $retrySleep,
         private readonly string $format,
+        private readonly string|Closure|null $proxy = null,
     ) {}
 
     public function decodeVin(DecodeVinRequestData $request): DecodeVinResponseData
@@ -95,6 +97,14 @@ class NhtsaApiClient
 
         if ($this->retryTimes > 0) {
             $request->retry($this->retryTimes, $this->retrySleep);
+        }
+
+        $proxy = $this->proxy instanceof Closure
+            ? ($this->proxy)()
+            : $this->proxy;
+
+        if (is_string($proxy) && $proxy !== '') {
+            $request->withOptions(['proxy' => $proxy]);
         }
 
         return $request;

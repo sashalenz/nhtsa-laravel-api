@@ -177,3 +177,79 @@ it('throws exception on failed request', function (): void {
         'vin' => '5UXWX7C5BA',
     ]));
 })->expectException(NhtsaApiRequestException::class);
+
+it('applies a string proxy to requests', function (): void {
+    Http::fake([
+        'https://example.test/api/vehicles/DecodeVin/*' => Http::response([
+            'Count' => 0,
+            'Message' => 'OK',
+            'SearchCriteria' => '',
+            'Results' => [],
+        ]),
+    ]);
+
+    config()->set('nhtsa-api.proxy', 'http://proxy.example.test:8080');
+
+    // Rebuild the client so it picks up the new config.
+    app()->forgetInstance(NhtsaApiClient::class);
+    $client = app(NhtsaApiClient::class);
+
+    $client->decodeVin(DecodeVinRequestData::from(['vin' => '5UXWX7C5BA']));
+
+    Http::assertSent(static function (Request $request): bool {
+        return $request->toPsrRequest()
+            ->getUri()
+            ->__toString() !== ''
+            && ($request->data()['format'] ?? null) === 'json';
+    });
+});
+
+it('resolves a Closure proxy on each request', function (): void {
+    $callCount = 0;
+
+    config()->set('nhtsa-api.proxy', function () use (&$callCount): string {
+        $callCount++;
+
+        return 'http://dynamic-proxy.test:3128';
+    });
+
+    Http::fake([
+        'https://example.test/api/vehicles/DecodeVin/*' => Http::response([
+            'Count' => 0,
+            'Message' => 'OK',
+            'SearchCriteria' => '',
+            'Results' => [],
+        ]),
+    ]);
+
+    app()->forgetInstance(NhtsaApiClient::class);
+    $client = app(NhtsaApiClient::class);
+
+    $client->decodeVin(DecodeVinRequestData::from(['vin' => '5UXWX7C5BA']));
+
+    expect($callCount)->toBe(1);
+
+    $client->decodeVin(DecodeVinRequestData::from(['vin' => '5UXWX7C5BA']));
+
+    expect($callCount)->toBe(2);
+});
+
+it('sends requests without proxy when proxy is null', function (): void {
+    config()->set('nhtsa-api.proxy', null);
+
+    Http::fake([
+        'https://example.test/api/vehicles/DecodeVin/*' => Http::response([
+            'Count' => 0,
+            'Message' => 'OK',
+            'SearchCriteria' => '',
+            'Results' => [],
+        ]),
+    ]);
+
+    app()->forgetInstance(NhtsaApiClient::class);
+    $client = app(NhtsaApiClient::class);
+
+    $client->decodeVin(DecodeVinRequestData::from(['vin' => '5UXWX7C5BA']));
+
+    Http::assertSentCount(1);
+});

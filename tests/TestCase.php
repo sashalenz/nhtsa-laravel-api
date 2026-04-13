@@ -6,9 +6,10 @@ namespace Sashalenz\NhtsaApi\Tests;
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Orchestra\Testbench\Concerns\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Sashalenz\NhtsaApi\NhtsaApiServiceProvider;
+use Spatie\LaravelData\LaravelDataServiceProvider;
 
 /**
  * Class TestCase
@@ -20,6 +21,7 @@ abstract class TestCase extends Orchestra
     protected function getPackageProviders($app): array
     {
         return [
+            LaravelDataServiceProvider::class,
             NhtsaApiServiceProvider::class,
         ];
     }
