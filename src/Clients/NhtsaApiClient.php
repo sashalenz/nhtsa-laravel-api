@@ -96,7 +96,11 @@ class NhtsaApiClient
             ]);
 
         if ($this->retryTimes > 0) {
-            $request->retry($this->retryTimes, $this->retrySleep);
+            // throw: false — once the retries are exhausted, return the failed
+            // response so parseResponse() can raise the package's own
+            // NhtsaApiRequestException, rather than Laravel's generic
+            // RequestException short-circuiting the contract.
+            $request->retry($this->retryTimes, $this->retrySleep, throw: false);
         }
 
         $proxy = $this->proxy instanceof Closure
